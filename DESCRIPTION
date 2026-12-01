@@ -1,0 +1,15 @@
+Name: octave_f18_concurrent
+Version: 1.0.0
+Date: 2026-11-27
+Title: Fortran 2018 DO CONCURRENT kernels for Octave
+Author: Octave F18 Concurrent contributors
+Maintainer: Octave F18 Concurrent contributors
+Description: Apply arbitrary Octave functions through Fortran 2018 kernels.
+ The kernels use BIND(C) for interoperability, DO CONCURRENT for
+ concurrency, and the F2018 LOCAL / LOCAL_INIT locality clauses to give
+ each iteration private variables.  Anonymous element-wise expressions are
+ translated into generated Fortran kernels; other function handles are
+ passed into the Fortran kernel through a BIND(C) callback, with each data
+ block mapped to an Octave matrix.  Each block keeps a private state column
+ so results are correct for any NumConcurrents.
+License: GPL-3+

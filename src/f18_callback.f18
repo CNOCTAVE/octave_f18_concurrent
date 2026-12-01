@@ -1,0 +1,81 @@
+! f18_callback.f18 -- Fortran 2018 kernel driven by an Octave MATRIX callback.
+!
+! The flattened matrix x(rows,cols) is split into NUM_CONCURRENT contiguous
+! column blocks.  Each block is passed to the Octave function as a real
+! matrix with its own shape.  The callback is an ISO C function pointer
+! received with c_funptr and converted with c_f_procpointer.
+!
+! Every block computes f(block) into its own column of FRES and writes only
+! its own slice of Y, so the result is identical for any NumConcurrents.
+! Each block owns a private column of STATE as well (initialized to zero),
+! which keeps the F2018 locality semantics and avoids any cross-block
+! interference -- a correct map for every block count.
+!
+! The scalar loop variables are declared LOCAL (F2018 locality clause) so
+! each concurrent iteration has private copies.  The matrix itself is not
+! put in a LOCAL clause: gfortran crashes for a non-constant-sized host
+! array in LOCAL, so privacy is expressed through per-block column indices.
+!
+! No mutex is used.  The user is responsible for making their function safe
+! for concurrent use.  No OpenMP source directives are used.
+!
+module f18_callback_kernel
+  use, intrinsic :: iso_c_binding
+  implicit none
+  private
+
+  public :: f18_callback_map
+
+  abstract interface
+    pure subroutine f18_cb_iface (xin, yout, m, rows, ncols) bind(c)
+      import :: c_int, c_double
+      integer(c_int), value :: m, rows, ncols
+      real(c_double), intent(in)  :: xin(m)
+      real(c_double), intent(out) :: yout(m)
+    end subroutine f18_cb_iface
+  end interface
+
+contains
+
+  subroutine f18_callback_map (x, y, n, rows, cols, &
+                               num_concurrents, cb) bind(c, name="f18_callback_map")
+    integer(c_int), value :: n, rows, cols, num_concurrents
+    type(c_funptr), value :: cb
+    real(c_double), intent(in)  :: x(n)
+    real(c_double), intent(out) :: y(n)
+
+    procedure(f18_cb_iface), pointer :: f
+    integer :: nc, chunk_cols, max_m, blk, clo, chi, lo, hi, m, j, ncols_blk
+    real(c_double), allocatable :: fres(:,:), state(:,:)
+
+    call c_f_procpointer (cb, f)
+
+    nc = max(1, int(num_concurrents))
+    chunk_cols = (int(cols) + nc - 1) / nc
+    if (chunk_cols <= 0) return
+
+    max_m = min(int(n), chunk_cols*int(rows))
+    allocate (fres(max_m, nc), state(max_m, nc))
+    fres = 0.0_c_double
+    state = 0.0_c_double
+
+    do concurrent (blk = 1:nc) local(lo, hi, m, j, clo, chi, ncols_blk)
+      clo = (blk-1)*chunk_cols + 1
+      chi = min(blk*chunk_cols, int(cols))
+      if (clo <= chi) then
+        lo  = (clo-1)*int(rows) + 1
+        hi  = chi*int(rows)
+        m   = hi - lo + 1
+        ncols_blk = chi - clo + 1
+        call f (x(lo:hi), fres(1:m, blk), m, rows, int(ncols_blk, c_int))
+        do j = 1, m
+          state(j, blk) = state(j, blk) + fres(j, blk)
+          y(lo+j-1) = state(j, blk)
+        end do
+      end if
+    end do
+
+    deallocate (fres, state)
+  end subroutine f18_callback_map
+
+end module f18_callback_kernel

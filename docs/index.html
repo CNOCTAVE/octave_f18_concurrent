@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<!--
+Copyright 2024-2025 Yu Hongbo <yuhongbo@member.fsf.org>,
+  CNOCTAVE <cnoctave@qq.com>
+
+Copying and distribution of this file, with or without modification,
+are permitted in any medium without royalty provided the copyright
+notice and this notice are preserved.  This file is offered as-is,
+without any warranty.
+-->
+<head>
+    <meta charset="utf-8">
+    <meta name="format-detection" content="telephone=no">
+    <meta name="msapplication-tap-highlight" content="no">
+    <meta name="viewport" content="user-scalable=no,initial-scale=1,maximum-scale=1,minimum-scale=1,width=device-width">
+    <meta name="theme-color" content="#00B4FF">
+    <meta name="mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="default">
+    <meta name="msapplication-TileImage" content="favicon.ico">
+    <meta name="msapplication-TileColor" content="#000000">
+    <meta name="apple-mobile-web-app-title" content="octave_f18_concurrent文档">
+    <link href="https://fonts.googleapis.com/css?family=Material+Icons" rel="stylesheet" type="text/css">
+    <link href="https://use.fontawesome.com/releases/v5.15.4/css/all.css" rel="stylesheet" type="text/css">
+    <link href="https://use.fontawesome.com/releases/v6.1.1/css/all.css" rel="stylesheet" type="text/css">
+    <link href="https://cdn.jsdelivr.net/npm/animate.css@^4.0.0/animate.min.css" rel="stylesheet" type="text/css">
+    <link href="https://cdn.jsdelivr.net/npm/quasar@2.17.0/dist/quasar.prod.css" rel="stylesheet" type="text/css">
+    <link href="main.css" rel="stylesheet" type="text/css">
+    <title>octave_f18_concurrent文档</title>
+    <link rel="icon" href="favicon.ico" type="image/x-icon">
+    <link rel="shortcut icon" href="favicon.ico" type="image/x-icon">
+    <meta name="title" content="octave_f18_concurrent文档" data-qmeta="title">
+    <meta property="og:title" content="octave_f18_concurrent文档" data-qmeta="ogTitle">
+    <meta name="twitter:title" content="octave_f18_concurrent文档" data-qmeta="twitterTitle">
+    <meta name="description" content="octave_f18_concurrent：使用 Fortran 2018 的 DO CONCURRENT、LOCAL/LOCAL_INIT 局部性子句与 BIND(C) 实现的 Octave 并行运算软件包。"
+        data-qmeta="description">
+    <meta property="og:description" content="octave_f18_concurrent：使用 Fortran 2018 的 DO CONCURRENT、LOCAL/LOCAL_INIT 局部性子句与 BIND(C) 实现的 Octave 并行运算软件包。"
+        data-qmeta="ogDesc">
+    <meta name="twitter:description" content="octave_f18_concurrent：使用 Fortran 2018 的 DO CONCURRENT、LOCAL/LOCAL_INIT 局部性子句与 BIND(C) 实现的 Octave 并行运算软件包。"
+        data-qmeta="twitterDesc">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+</head>
+
+<body>
+    <div id="q-app">
+        <q-layout view="hHh LpR fFf">
+            <q-header elevated class="bg-primary text-white">
+                <q-toolbar class="bg-primary text-white q-ny-md shadow-2">
+                    <q-btn stretch flat label="Octave中文网" @click="goTo('http://cnoctave.top')"></q-btn>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn stretch flat label="octave_f18_concurrent文档" @click="scrollToTop()"></q-btn>
+                    <q-separator dark vertical></q-separator>
+                    <q-space></q-space>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn-dropdown stretch flat icon="translate" label="切换文档语言">
+                      <q-list>
+                        <q-item clickable v-close-popup @click="goToID('index.html')">
+                          <q-item-section>
+                            <q-item-label>zh-CN 简体中文</q-item-label>
+                          </q-item-section>
+                        </q-item>
+                      </q-list>
+                    </q-btn-dropdown>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn stretch flat label="中文版Octave文档" @click="goTo('http://docs.cnoctave.top')"></q-btn>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn stretch flat label="学术交流论坛" @click="goTo('http://forum.cnoctave.top')"></q-btn>
+                </q-toolbar>
+            </q-header>
+            <q-drawer class="bg-primary" show-if-above v-model="leftDrawerOpen" side="left" bordered elevated>
+                <q-list class="title1 text-white bg-primary">
+                    <q-item clickable v-ripple @click="goToID('#homepage')">
+                        <q-item-section avatar><q-icon name="help"></q-icon></q-item-section>
+                        <q-item-section>项目首页</q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#f18_features')">
+                        <q-item-section avatar><q-icon name="help"></q-icon></q-item-section>
+                        <q-item-section>Fortran 2018 特性</q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#compiler')">
+                        <q-item-section avatar><q-icon name="help"></q-icon></q-item-section>
+                        <q-item-section>编译器要求</q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#build_install')">
+                        <q-item-section avatar><q-icon name="help"></q-icon></q-item-section>
+                        <q-item-section>构建与安装</q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#quick_start')">
+                        <q-item-section avatar><q-icon name="help"></q-icon></q-item-section>
+                        <q-item-section>快速开始</q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#function_usage')">
+                        <q-item-section avatar><q-icon name="help"></q-icon></q-item-section>
+                        <q-item-section>函数用法</q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#arbitrary_functions')">
+                        <q-item-section avatar><q-icon name="help"></q-icon></q-item-section>
+                        <q-item-section>任意 Octave 函数</q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#num_concurrents')">
+                        <q-item-section avatar><q-icon name="help"></q-icon></q-item-section>
+                        <q-item-section>分块并行 NumConcurrents</q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#fortran_kernel')">
+                        <q-item-section avatar><q-icon name="help"></q-icon></q-item-section>
+                        <q-item-section>Fortran 内核接口</q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#tests')">
+                        <q-item-section avatar><q-icon name="help"></q-icon></q-item-section>
+                        <q-item-section>测试</q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#layout')">
+                        <q-item-section avatar><q-icon name="help"></q-icon></q-item-section>
+                        <q-item-section>目录结构</q-item-section>
+                    </q-item>
+                    <q-item clickable v-ripple @click="goToID('#license')">
+                        <q-item-section avatar><q-icon name="help"></q-icon></q-item-section>
+                        <q-item-section>许可</q-item-section>
+                    </q-item>
+                </q-list>
+            </q-drawer>
+
+            <q-page-container>
+                <div style="position: relative;">
+                    <q-img src="banner0.png" spinner-color="white" style="width: 100%; height: 300px;"></q-img>
+                    <div class="q-mx-md rainbow-text"
+                        style="line-height: 300px; font-size: 80px; position: absolute; left: 0%; top: 0%;">octave_f18_concurrent文档
+                    </div>
+                </div>
+
+                <div class="container">
+                    <div class="main">
+                        <div class="text-h5 q-ma-md text-red-10">欢迎广大开发者将此文档翻译为其他语言。</div>
+                        <q-btn id="homepage" class="title1 text-white bg-primary" stretch flat
+                            label="项目源码目录：octave_f18_concurrent" @click="scrollToTop()"></q-btn>
+                        <p class="q-ma-md">octave_f18_concurrent 是一个 GNU Octave 软件包，它把数值计算密集型循环交给 Fortran 2018 内核执行。内核使用
+                            DO CONCURRENT 表达并发语义，并通过 BIND(C)
+                            暴露给 Octave 的 oct 文件调用。用户可以传入函数与参数、指定分块数，软件包返回与输入同形状的结果。</p>
+                        <q-separator></q-separator>
+
+                        <div id="f18_features" class="title1 q-ma-md text-primary">Fortran 2018 特性</div>
+                        <div class="text-h5 q-ma-md text-red-10">BIND(C)</div>
+                        <p class="q-ma-md">ISO C 绑定。内核过程带有 bind(c) 属性，标量参数使用 VALUE 属性按值传递，因此 Octave 的 C++ oct 文件可以直接按 C 调用约定调用。</p>
+                        <div class="text-h5 q-ma-md text-red-10">DO CONCURRENT</div>
+                        <p class="q-ma-md">F2008 引入、F2018 继续完善的并发循环构造，声明所有迭代相互独立，编译器可自由向量化或自动并行化。本软件包的外层 DO CONCURRENT 遍历数据块。</p>
+                        <div class="text-h5 q-ma-md text-red-10">不使用OpenMP编译</div>
+                        <p class="q-ma-md">源码中不使用任何 OpenMP 指令（没有 !$omp 编译指导语句）。并行性来自 DO CONCURRENT 语义以及 GCC 的循环自动并行化。</p>
+                        <q-separator></q-separator>
+
+                        <div id="compiler" class="title1 q-ma-md text-primary">编译器要求</div>
+                        <p class="q-ma-md">当前环境已安装 GNU Fortran 16.2.1，它已经支持 F2018 的 DO CONCURRENT 与 BIND(C)（用 -std=f2018 编译验证通过），因此不需要额外安装编译器。</p>
+                        <p class="q-ma-md">如果系统中的 gfortran 版本过低，可在 Fedora / RHEL 系发行版用 dnf 安装较新的编译器：</p>
+                        <pre><code class="bash">$ sudo dnf install gcc-gfortran</code></pre>
+                        <p class="q-ma-md">Fortran 源文件使用 .f18 后缀以强调这是 F18 软件包。gfortran 不识别该扩展名，因此构建时用 -x f95 强制按自由格式 Fortran 读取，语言级别仍由 -std=f2018 指定。</p>
+                        <q-separator></q-separator>
+
+                        <div id="build_install" class="title1 q-ma-md text-primary">构建与安装</div>
+                        <div class="text-h5 q-ma-md text-red-10">用 make 构建</div>
+                        <pre><code class="bash">$ make -C src</code></pre>
+                        <p class="q-ma-md">该命令编译 src/f18_callback.f18 并生成 inst/__f18_user__.oct 与 inst/__f18_callback__.oct。匿名表达式生成的逐元素内核在运行时用 GCC 的 -ftree-parallelize-loops=4 自动并行化（链接 -lgomp，这不是 OpenMP 源码指令）。回调内核默认串行构建。</p>
+                        <div class="text-h5 q-ma-md text-red-10">用 Octave 脚本构建</div>
+                        <pre><code class="matlab">>> cd /path/to/octave_f18_concurrent
+>> build</code></pre>
+                        <p class="q-ma-md">build.m 会调用 make，并把 inst/ 目录加入当前 Octave 搜索路径。</p>
+                        <div class="text-h5 q-ma-md text-red-10">纯串行构建</div>
+                        <p class="q-ma-md">如果不需要自动并行化，可覆盖 FFLAGS，例如 make -C src FFLAGS="-std=f2018 -O2 -fPIC -x f95"。</p>
+                        <q-separator></q-separator>
+
+                        <div id="quick_start" class="title1 q-ma-md text-primary">快速开始</div>
+                        <pre><code class="matlab">>> x = linspace (0, pi, 1e6);
+>> y = f18_parallel (@sin, x);
+>> y = f18_parallel (@(x) x.^2 .* exp (-x), x, "NumConcurrents", 8);
+>> A = reshape (1:6, 2, 3);
+>> y = f18_parallel (@(M) M + size(M,2), A);</code></pre>
+                        <p class="q-ma-md">输出的形状与输入 x 完全一致；向量、矩阵、N 维数组都可使用。</p>
+                        <q-separator></q-separator>
+
+                        <div id="function_usage" class="title1 q-ma-md text-primary">函数用法</div>
+                        <div class="text-h5 q-ma-md text-red-10">f18_parallel</div>
+                        <p class="q-ma-md">>> y = f18_parallel (fun, x)</p>
+                        <p class="q-ma-md">>> y = f18_parallel (fun, x, name, value, ...)</p>
+                        <p class="q-ma-md">fun 是任意 Octave 函数句柄（或函数名字符串），x 为实数数值数组，返回 y 与 x 同形状。没有内置操作，也没有额外的运算参数——直接传入函数即可。唯一的名称/值选项是：</p>
+                        <p class="q-ma-md">NumConcurrents：正整数，默认 2。把输入划分为该数量的连续列块并行处理。</p>
+                        <q-separator></q-separator>
+
+                        <div id="arbitrary_functions" class="title1 q-ma-md text-primary">任意 Octave 函数</div>
+                        <p class="q-ma-md">fun 支持任意 Octave 函数句柄或函数名字符串。按以下顺序分派：</p>
+                        <p class="q-ma-md">1. 匿名逐元素表达式（如 @(x) x.^2 .* exp(-x)）会被翻译成 Fortran 源码，按需编译并在 tempdir/octave_f18_concurrent 中缓存，然后由生成的 DO CONCURRENT 内核执行。NumConcurrents 对该路径生效。该函数必须使用 x 作为唯一的形参名。</p>
+                        <p class="q-ma-md">2. 其他函数句柄（具名 .m 文件函数、含循环或分支、不支持的表达式）通过 BIND(C) 回调传入 Fortran 2018 内核：Fortran 侧用 c_funptr / c_f_procpointer 接收 C 函数指针，C++ 侧用 octave::feval 求值该函数句柄。数据按连续列分成若干块，每块以矩阵形式（带自身形状）交给 Octave，因此可以调用按矩阵运算的函数。每块拥有私有的状态列，只写回自己的输出切片，块之间不互相干扰，因此任意 NumConcurrents 取值的结果都正确且一致。该内核默认串行构建以便结果可复现，可通过覆盖 SERIAL_FFLAGS 启用 GCC 自动并行化。返回结果始终为 double。</p>
+                        <pre><code class="matlab">>> y = f18_parallel (@(x) x.^2 .* exp (-x), x, "NumConcurrents", 8);
+>> y = f18_parallel (@sqrt, x);   % 走 BIND(C) 回调路径</code></pre>
+                        <p class="q-ma-md">表达式翻译器支持数值字面量、pi、inf、eps、+ - * / ^ 及逐元素形式 .+ .- .* ./ .^，以及 sin、cos、tan、exp、log、sqrt、abs、min、max、mod、floor、ceil 等常用数学函数。</p>
+                        <q-separator></q-separator>
+
+                        <div id="num_concurrents" class="title1 q-ma-md text-primary">分块并行 NumConcurrents</div>
+                        <p class="q-ma-md">NumConcurrents 指定把数据分成几块。块数 nc 经过正整数校验后传入 Fortran 内核，块大小为 ceil(n/nc)：</p>
+                        <pre><code class="fortran">nc    = max (1, num_concurrents)
+chunk = (int(n) + nc - 1) / nc
+do concurrent (blk = 1:nc)
+  lo = (blk-1)*chunk + 1
+  hi = min (blk*chunk, n)
+  ! 处理第 blk 块
+end do</code></pre>
+                        <p class="q-ma-md">外层 DO CONCURRENT 遍历块，GCC 自动并行器把它并行化；内层 DO 顺序遍历块内的元素。块划分针对展平后的列主序元素流，因此对矩阵与 N 维数组同样有效。任意 NumConcurrents 取值都会得到相同结果，改变的只是并行调度。</p>
+                        <q-separator></q-separator>
+
+                        <div id="fortran_kernel" class="title1 q-ma-md text-primary">Fortran 内核接口</div>
+                        <p class="q-ma-md">回调内核的 C 入口原型如下（标量使用 VALUE 属性按值传递，最后一个参数是从 Octave 传入的 C 函数指针）：</p>
+                        <pre><code class="c">void f18_callback_map (const double *x, double *y, int n,
+                       int rows, int cols, int num_concurrents,
+                       void (*cb)(const double*, double*, int, int, int));</code></pre>
+                        <p class="q-ma-md">src/__f18_callback__.cc 把每块数据重建成带形状的 NDArray，用 octave::feval 调用用户函数，再把结果写回对应块的输出切片。inst/f18_parallel.m 只负责把函数句柄和 NumConcurrents 选项交给底层。</p>
+                        <q-separator></q-separator>
+
+                        <div id="tests" class="title1 q-ma-md text-primary">测试</div>
+                        <div class="text-h5 q-ma-md text-red-10">运行内嵌测试</div>
+                        <pre><code class="matlab">>> addpath ("inst")
+>> test inst/f18_parallel</code></pre>
+                        <div class="text-h5 q-ma-md text-red-10">运行独立测试与计时示例</div>
+                        <pre><code class="bash">$ octave tests/test_f18_parallel.m
+$ octave tests/perf_matmul.m</code></pre>
+                        <p class="q-ma-md">测试覆盖正确性、NumConcurrents 分块结果一致性（任意块数结果相同）、形状保持以及空输入，并给出不同分块数下的计时对比。perf_matmul.m 是 1000x1000 矩阵乘法性能测试：把 16 个列块通过 BIND(C) 回调交给 Octave 做 Bt*M，与 Octave 自带的 A*B 比较耗时（总乘加次数相当）。</p>
+                        <q-separator></q-separator>
+
+                        <div id="layout" class="title1 q-ma-md text-primary">目录结构</div>
+                        <pre><code class="plaintext">.
+├── DESCRIPTION / COPYING / README.md / build.m
+├── inst/
+│   ├── f18_parallel.m       % 公开 API
+│   ├── __f18_user__.oct     % 构建产物（生成内核 dlopen 桥接）
+│   ├── __f18_callback__.oct % 构建产物（feval 回调桥接）
+│   └── private/             % 表达式翻译与内核生成
+├── src/
+│   ├── Makefile
+│   ├── f18_callback.f18     % F2018 c_funptr 回调内核
+│   ├── __f18_user__.cc      % 生成内核 dlopen 桥接层
+│   └── __f18_callback__.cc  % feval 回调桥接层
+├── docs/
+│   └── index.html           % 本文档
+├── tests/
+│   ├── test_f18_parallel.m
+│   └── perf_matmul.m         % 矩阵乘法性能测试</code></pre>
+                        <q-separator></q-separator>
+
+                        <div id="license" class="title1 q-ma-md text-primary">许可</div>
+                        <p class="q-ma-md">本软件包以 GNU General Public License 第 3 版或更高版本发布（GPL-3+）。本文档模板的版权与分发条款见文件头部注释。</p>
+                    </div>
+                </div>
+                <q-toolbar class="bg-grey-8 text-white q-my-md shadow-2">
+                    <q-btn-dropdown stretch flat label="版权所有 ©">
+                      <q-list>
+                        <q-item clickable v-close-popup @click="goTo('http://cnoctave.top')">
+                          <q-item-section>
+                            <q-item-label>© 2024-2026 CNOCTAVE</q-item-label>
+                          </q-item-section>
+                        </q-item>
+                        <q-item clickable v-close-popup @click="goTo('https://orcid.org/0009-0007-9436-4161')">
+                          <q-item-section>
+                            <q-item-label>© 2024-2026 Yu Hongbo</q-item-label>
+                          </q-item-section>
+                        </q-item>
+                      </q-list>
+                    </q-btn-dropdown>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn stretch flat label="此文档受Creative Commons Attribution-NoDerivatives 4.0 International License协议保护。"
+                    @click="goTo('https://creativecommons.org/licenses/by-nd/4.0/')"></q-btn>
+                    <q-separator dark vertical></q-separator>
+                    <q-btn stretch flat label="Octave中文网"
+                    @click="goTo('http://cnoctave.top')"></q-btn>
+                </q-toolbar>
+            </q-page-container>
+
+        </q-layout>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/vue@3/dist/vue.global.prod.js"></script>
+    <script src="https://cdn.jsdelivr.net/npm/quasar@2.17.0/dist/quasar.umd.prod.js"></script>
+    <script>
+
+        const App = {
+            data() {
+                return {
+                    scrollToTop() {
+                        window.scrollTo(0, 0);
+                    },
+                    goTo(target) {
+                        window.open(target, '_blank');
+                    },
+                    goToID(target) {
+                        window.open(target, '_self');
+                    },
+                    leftDrawerOpen: true,
+                };
+            },
+        };
+        const app = Vue.createApp(App);
+
+        app.use(Quasar)
+        app.mount('#q-app')
+    </script>
+    <script>
+        hljs.highlightAll();
+    </script>
+</body>
+
+</html>

@@ -1,0 +1,26 @@
+# This workflow will run tests using node and then publish a package to GitHub Packages when a release is created
+# For more information see: https://docs.github.com/en/actions/publishing-packages/publishing-nodejs-packages
+
+name: Build and Publish
+
+on:
+  release:
+    types: [created]
+
+jobs:
+  linux-build:
+    permissions:
+      contents: write
+    runs-on: ubuntu-latest
+    env:
+      GH_TOKEN: ${{ github.token }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          path: 'octave_f18_concurrent'
+      # uncomment this on demand
+      - run: sudo chmod a+x octave_f18_concurrent/src/configure
+      # uncomment this on demand
+      - run: sudo chmod -R a+x octave_f18_concurrent/inst
+      - run: tar --warning=no-file-changed --exclude='octave_f18_concurrent/.git' --exclude='octave_f18_concurrent/.github' -czvf octave_f18_concurrent.tar.gz octave_f18_concurrent
+      - run: gh release upload 1.0.0 octave_f18_concurrent.tar.gz --repo $GITHUB_REPOSITORY
