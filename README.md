@@ -118,27 +118,19 @@ run  tests/perf_matmul        % 1000x1000 matrix multiply benchmark (nc=16)
 `NumConcurrents=16` (each column block of `A'` is passed to `@(M) B'*M` through
 the BIND(C) callback).  It reports the best-of-three timings and their ratio.
 
-## Layout
+## Documentation
 
-```
-.
-├── DESCRIPTION
-├── COPYING
-├── README.md
-├── build.m
-├── inst/
-│   ├── f18_parallel.m        % public API
-│   ├── __f18_user__.oct      % generated: dlopen bridge for generated kernels
-│   ├── __f18_callback__.oct  % generated: feval callback bridge
-│   └── private/              % expression translation + kernel generation
-├── src/
-│   ├── Makefile
-│   ├── f18_callback.f18      % F2018: c_funptr callback kernel
-│   ├── __f18_user__.cc       % dlopen bridge for generated kernels
-│   └── __f18_callback__.cc   % feval callback bridge
-├── docs/
-│   └── index.html            % HTML documentation (Chinese)
-└── tests/
-    ├── test_f18_parallel.m
-    └── perf_matmul.m
-```
+Check out document: [octave_f18_concurrent Document](https://cnoctave.github.io/octave_f18_concurrent/index.html)
+
+## How to translate octave_f18_concurrent Document into another language
+In ./docs directory, index.html is zh-CN simplified Chinese document.
+For example, if you want to translate document into English.
+1. Copy index.html as another document with different language code as filename,
+   for example, en-US.html.
+2. Translate en-US.html into English.
+3. Add dropdown like the picture below to every *.html.
+   For example, add dropdown "en-US English".
+   ![the dropdown looking](./docs/translate_dropdown.png)
+   The code for adding dropdown is like the picture below.
+   ![the dropdown code](./docs/translate_dropdown_code.png)
+4. PR to octave_f18_concurrent.
