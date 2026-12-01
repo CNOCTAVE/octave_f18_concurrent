@@ -19,7 +19,7 @@ jobs:
         with:
           path: 'octave_f18_concurrent'
       # uncomment this on demand
-      - run: sudo chmod a+x octave_f18_concurrent/src/configure
+      # - run: sudo chmod a+x octave_f18_concurrent/src/configure
       # uncomment this on demand
       - run: sudo chmod -R a+x octave_f18_concurrent/inst
       - run: tar --warning=no-file-changed --exclude='octave_f18_concurrent/.git' --exclude='octave_f18_concurrent/.github' -czvf octave_f18_concurrent.tar.gz octave_f18_concurrent
